@@ -80,8 +80,9 @@
     </div>
     <div id="message" class="notice hidden" role="status" aria-live="polite"></div>
   </main>
-<script>
-(() => {
+  <script src="public-config.js"></script>
+  <script>
+ (() => {
   'use strict';
   const CONFIG_KEY = 'backlogiq.supabase.config.v1';
   const SESSION_KEY = 'backlogiq.supabase.session.v1';
@@ -163,7 +164,25 @@
     $('workspace').classList.toggle('hidden', editingConfig || !config || !session || !workspaceReady);
     if (session) $('signedInAs').textContent = 'Signed in as ' + (session.user?.email || 'account');
   }
-  function readConfig() { try { const c = JSON.parse(localStorage.getItem(CONFIG_KEY)); if (c?.url && c?.key) { config = c; return true; } } catch (_) {} return false; }
+  function readConfig() {
+  const publicConfig = window.BACKLOGIQ_PUBLIC_CONFIG;
+
+  if (publicConfig?.url && publicConfig?.key) {
+    config = publicConfig;
+    return true;
+  }
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(CONFIG_KEY));
+
+    if (saved?.url && saved?.key) {
+      config = saved;
+      return true;
+    }
+  } catch (_) {}
+
+  return false;
+}
   function readSession() { try { session = JSON.parse(localStorage.getItem(SESSION_KEY)); } catch (_) { session = null; } }
   function saveSession(value) { session = value; if (value) localStorage.setItem(SESSION_KEY, JSON.stringify(value)); else localStorage.removeItem(SESSION_KEY); }
 
